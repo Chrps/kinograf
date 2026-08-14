@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# node
+node_modules/
+
+# data + scratch
+data/
+scratch/
+
+# local agent state
+.claude/settings.local.json
+
+# os
+.DS_Store
+
+# bun / vite
+bun.lockb.bak
+dist/
+.vite/
+
+# local dev database (postgres data dir, runs inside the container)
+.pgdata/
