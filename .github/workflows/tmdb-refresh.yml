@@ -1,0 +1,47 @@
+name: TMDB refresh
+
+# Daily top-up: new releases plus whatever is currently popular. ~200 requests a
+# run, so even daily this is a rounding error against TMDB's ~40/second ceiling.
+#
+# Doubles as a keepalive — a Supabase free-tier project pauses after a week of
+# inactivity, and this touches the database every morning.
+on:
+  schedule:
+    - cron: "17 4 * * *" # 04:17 UTC daily; off the hour to avoid the stampede
+  workflow_dispatch:
+
+concurrency:
+  group: tmdb-sync
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Refresh
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          # Must match the value used for the backfill, or the refresh would
+          # maintain a different corpus than the one that was swept.
+          TMDB_MIN_VOTE_COUNT: "20"
+        run: bun run scripts/tmdb-sync.ts refresh --max-requests=400
+
+      # Cache maintenance rides along with the refresh because it needs the same
+      # credential and the same daily cadence. It is not optional housekeeping:
+      # TMDB's terms forbid caching their data for longer than six months, and
+      # this is what enforces that. Runs even if the refresh above failed.
+      - name: Sweep the TMDB cache
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: bun run scripts/cache-sweep.ts --budget-mb=50

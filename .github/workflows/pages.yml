@@ -1,0 +1,64 @@
+name: Deploy to Pages
+
+# Builds the SPA and publishes it to GitHub Pages. Nothing here needs a secret:
+# the Supabase project URL and anon key are public values by design — security
+# comes from row level security, not from hiding the key — so they live in
+# repository *variables*. If a job in this file ever needs the service_role key
+# or the TMDB token, the design has gone wrong.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race; skip superseded ones rather than queueing them.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      # Type errors are failures, not warnings — catch them before publishing.
+      - run: bun run typecheck
+
+      - name: Build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # Pages serves the project site from /<repo>/, which is what Vite's
+          # `base` and the router's `base` both have to agree on.
+          BASE_PATH: /${{ github.event.repository.name }}/
+        # The build script also copies index.html to 404.html: Pages has no
+        # rewrite rule, so that is what makes a hard refresh on /explore work.
+        run: bun run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

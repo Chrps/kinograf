@@ -1,0 +1,57 @@
+name: TMDB backfill
+
+# Manual only. This is the one-off full sweep of the catalogue (and the monthly
+# re-sweep, run with fresh=true). The periodic top-up is tmdb-refresh.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: "Ignore completed slices and re-sweep everything"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Fetch from TMDB but write nothing to the database"
+        type: boolean
+        default: false
+      rps:
+        description: "Requests per second to TMDB (TMDB's ceiling is ~40)"
+        type: string
+        default: "4"
+      max_requests:
+        description: "Hard request ceiling for this run"
+        type: string
+        default: "8000"
+
+# Never let two sweeps hit the API at once — the rate limiter only governs
+# requests within a single process.
+concurrency:
+  group: tmdb-sync
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Backfill
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+          # Must be the Supabase *pooler* connection string: the direct
+          # db.<ref>.supabase.co host is IPv6-only and Actions runners are not.
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          TMDB_RPS: ${{ inputs.rps }}
+          # Must match tmdb-refresh.yml and your local .env.
+          TMDB_MIN_VOTE_COUNT: "20"
+        run: |
+          bun run scripts/tmdb-sync.ts backfill \
+            --max-requests=${{ inputs.max_requests }} \
+            ${{ inputs.fresh && '--fresh' || '' }} \
+            ${{ inputs.dry_run && '--dry-run' || '' }}
