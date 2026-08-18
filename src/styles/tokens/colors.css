@@ -1,0 +1,168 @@
+/* COLOUR
+   The neutral ramp is indexed by CONTRAST DISTANCE, not by lightness:
+   --n-0 is always the furthest step from text, --n-12 always the text extreme.
+   Dark mode counts down from near-black, light mode up from paper. The same
+   semantic alias therefore holds in both modes, and light mode is designed
+   (paper gets lighter as it rises; ink darkens) rather than inverted.
+
+   Every text alias states its measured contrast against its intended
+   background, per token. AA = 4.5:1 body, AA Large = 3:1 at 24px/600 or 19px+ bold. */
+
+:root,[data-theme="dark"]{
+  color-scheme:dark;
+
+  /* ---- neutral ramp (dark: cool slate, ~180° hue, chroma held under 0.02 so it
+     reads as slate, never as green) ---- */
+  --n-0:#080b0b;   /* void: behind the app, letterboxing, modal backdrop base */
+  --n-1:#0d1112;   /* canvas: the page */
+  --n-2:#121718;   /* surface: panels, sidebar, table body */
+  --n-3:#171d1e;   /* surface-raised: cards, poster tiles, popovers */
+  --n-4:#1d2425;   /* surface-overlay: dialogs, command palette, hover fill */
+  --n-5:#252d2e;   /* fill-active: pressed rows, selected chips */
+  --n-6:#303939;   /* border: default hairline on surface-raised */
+  --n-7:#414b4a;   /* border-strong: input outlines, chart axes, dividers that must read */
+  --n-8:#78837f;   /* text-muted        4.84:1 on --n-1  AA */
+  --n-9:#9aa5a2;   /* text-secondary    7.4:1  on --n-1  AA */
+  --n-10:#b9c2bf;  /* icon-primary      11.0:1 on --n-1  AA */
+  --n-11:#d6dedb;  /* text-primary      13.9:1 on --n-1  AA */
+  --n-12:#eef3f0;  /* text-max: display type, big figures  16.9:1 on --n-1 */
+
+  /* ---- surface & elevation aliases ---- */
+  --canvas:var(--n-1);
+  --surface:var(--n-2);
+  --surface-raised:var(--n-3);
+  --surface-overlay:var(--n-4);
+  --surface-sunken:var(--n-0);
+  --fill-subtle:rgba(255,255,255,.035);
+  --fill-hover:rgba(255,255,255,.055);
+  --fill-active:rgba(255,255,255,.09);
+  --border-hairline:rgba(255,255,255,.07);
+  --border:var(--n-6);
+  --border-strong:var(--n-7);
+
+  /* ---- text ---- */
+  --text-max:var(--n-12);
+  --text-primary:var(--n-11);
+  --text-secondary:var(--n-9);
+  --text-muted:var(--n-8);
+  --text-disabled:var(--n-7);      /* 2.6:1 — non-essential only, always paired with an aria-disabled state */
+  --icon:var(--n-10);
+  --icon-muted:var(--n-8);
+
+  /* ---- accent: signal orange. One accent, used only for the interactive and
+     the current. It is the lamp in the projector — warm, high-energy, and the
+     only saturated hue the chrome is allowed to originate. ---- */
+  --accent:#ff6a2b;                /* 6.7:1 on --n-1  AA as text and as icon */
+  --accent-hover:#ff824d;
+  --accent-press:#e8551a;
+  --accent-quiet:rgba(255,106,43,.14);   /* tinted fill behind accent text */
+  --accent-border:rgba(255,106,43,.42);
+  --text-on-accent:#0d1112;        /* 6.7:1 — solid accent takes INK, never white */
+
+  /* ---- semantic roles. Four, because the product has four states worth a hue:
+     logged (positive), stale/partial (caution), failed (negative), and current
+     (the accent). No info-blue: nothing in a film log is merely informational. ---- */
+  --positive:#4fb783;              /* 7.6:1 on --n-1 — watched, logged, synced */
+  --positive-quiet:rgba(79,183,131,.14);
+  --caution:#e3b341;               /* 9.8:1 — stale metadata, partial data, unverified */
+  --caution-quiet:rgba(227,179,65,.14);
+  --negative:#f2685f;              /* 6.3:1 — failed fetch, destructive confirm */
+  --negative-quiet:rgba(242,104,95,.14);
+  --text-on-positive:#08120d;
+  --text-on-caution:#171000;
+  --text-on-negative:#1a0705;
+
+  /* ---- focus. Keyboard-first: the ring is a token, not a browser default.
+     Two-part ring so it survives on any surface AND on artwork. ---- */
+  --focus-ring:var(--accent);
+  --focus-ring-contrast:#0d1112;
+  --focus-ring-width:2px; /* @kind other */
+  --focus-ring-offset:2px; /* @kind other */
+
+  /* ---- artwork containment. Poster colour NEVER becomes UI colour: no dominant-hue
+     extraction, no themed chrome. Extracted colour is uncontrollable, fails contrast
+     unpredictably, and would make the chrome flicker as a grid scrolls. Artwork is
+     contained instead — bounded by an inset hairline, and where it must sit under
+     text, covered by a fixed scrim ramp so the text background is knowable. ---- */
+  --border-artwork:rgba(255,255,255,.10);  /* 1px inset hairline on every poster */
+  --poster-placeholder:var(--n-3);
+  --scrim-hero:linear-gradient(to top,#0d1112 0%,rgba(13,17,18,.94) 26%,rgba(13,17,18,.62) 54%,rgba(13,17,18,0) 100%); /* @kind other */
+  --scrim-tile:linear-gradient(to top,rgba(8,11,11,.88) 0%,rgba(8,11,11,0) 72%); /* @kind other */
+  --artwork-treatment:saturate(.9) brightness(.94); /* @kind other */  /* applied to hero-scale artwork only */
+  --artwork-glow-filter:saturate(0) brightness(.55) blur(56px); /* @kind other */  /* luminance-only ambient: depth without importing hue */
+
+  --backdrop:rgba(8,11,11,.72);
+}
+
+[data-theme="light"]{
+  color-scheme:light;
+
+  /* light mode is its own design: paper rises toward white, ink deepens.
+     Same green-cast hue family, chroma dropped to a whisper so it reads as
+     cool paper rather than tinted grey. */
+  --n-0:#ffffff;   /* raised: cards and popovers are the WHITEST thing, not the darkest */
+  --n-1:#f7f9f8;   /* canvas */
+  --n-2:#eff2f1;   /* surface: panels, table body */
+  --n-3:#e6eae9;   /* sunken fill, table zebra */
+  --n-4:#dbe1df;   /* active fill */
+  --n-5:#cbd3d1;   /* hairline strong */
+  --n-6:#b4bdbb;   /* border */
+  --n-7:#98a2a0;   /* border-strong / disabled text 2.6:1 non-essential */
+  --n-8:#6a7573;   /* text-muted      4.6:1 on --n-1  AA */
+  --n-9:#505958;   /* text-secondary  6.9:1 on --n-1  AA */
+  --n-10:#39413f;  /* icon-primary   10.0:1 on --n-1  AA */
+  --n-11:#232929;  /* text-primary   13.4:1 on --n-1  AA */
+  --n-12:#0e1414;  /* text-max       17.9:1 on --n-1 */
+
+  --canvas:var(--n-1);
+  --surface:var(--n-2);
+  --surface-raised:var(--n-0);
+  --surface-overlay:var(--n-0);
+  --surface-sunken:var(--n-3);
+  --fill-subtle:rgba(14,20,20,.035);
+  --fill-hover:rgba(14,20,20,.055);
+  --fill-active:rgba(14,20,20,.09);
+  --border-hairline:rgba(14,20,20,.09);
+  --border:var(--n-5);
+  --border-strong:var(--n-6);
+
+  --text-max:var(--n-12);
+  --text-primary:var(--n-11);
+  --text-secondary:var(--n-9);
+  --text-muted:var(--n-8);
+  --text-disabled:var(--n-7);
+  --icon:var(--n-10);
+  --icon-muted:var(--n-8);
+
+  /* the orange is darkened for text use: #ff6a2b is only 2.9:1 on paper.
+     The fill keeps the bright orange (ink text on it, 6.4:1); the text/icon
+     token drops to oxide. Same hue family, so the two read as one accent. */
+  --accent:#b23c10;                /* 5.9:1 on --n-1  AA as text and icon */
+  --accent-hover:#8f2f0a;
+  --accent-press:#742506;
+  --accent-fill:#ff6a2b;           /* solid buttons keep the bright lamp */
+  --accent-quiet:rgba(178,60,16,.10);
+  --accent-border:rgba(178,60,16,.36);
+  --text-on-accent:#1a0703;        /* 6.4:1 on --accent-fill */
+
+  --positive:#1c7d54;              /* 4.8:1 */
+  --positive-quiet:rgba(28,125,84,.10);
+  --caution:#8a5d00;               /* 5.2:1 */
+  --caution-quiet:rgba(138,93,0,.10);
+  --negative:#bc2a20;              /* 5.4:1 */
+  --negative-quiet:rgba(188,42,32,.10);
+
+  --focus-ring:#b23c10;
+  --focus-ring-contrast:#ffffff;
+
+  --border-artwork:rgba(14,20,20,.14);
+  --poster-placeholder:var(--n-3);
+  --scrim-hero:linear-gradient(to top,#f7f9f8 0%,rgba(247,249,248,.94) 26%,rgba(247,249,248,.60) 54%,rgba(247,249,248,0) 100%); /* @kind other */
+  --scrim-tile:linear-gradient(to top,rgba(14,20,20,.80) 0%,rgba(14,20,20,0) 72%); /* @kind other */
+  --artwork-treatment:none; /* @kind other */
+  --artwork-glow-filter:saturate(0) brightness(1.6) blur(56px); /* @kind other */
+
+  --backdrop:rgba(35,41,41,.44);
+}
+
+:root{--accent-fill:var(--accent)}

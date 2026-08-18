@@ -1,0 +1,30 @@
+/* BASE — the minimum global reset the system owns. No component styling here. */
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--canvas);color:var(--text-primary);
+  font-family:var(--font-sans);font-size:var(--t-body-size);line-height:var(--t-body-lh);
+  font-weight:var(--t-body-weight);letter-spacing:var(--t-body-track);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+code,kbd,samp,pre,.mono{font-family:var(--font-mono);font-feature-settings:var(--font-features-mono)}
+h1,h2,h3,h4,h5,h6,p,figure,blockquote{margin:0}
+p{text-wrap:pretty}
+h1,h2,h3,h4{text-wrap:balance}
+a{color:var(--accent);text-decoration-color:var(--accent-border);text-underline-offset:2px;transition:color var(--dur-instant) var(--ease-out)}
+a:hover{color:var(--accent-hover);text-decoration-color:currentColor}
+a:active{color:var(--accent-press)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{
+  outline:var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset:var(--focus-ring-offset);
+  border-radius:var(--r-2);
+}
+::selection{background:var(--accent-quiet);color:var(--text-max)}
+hr{border:0;border-top:var(--bw-hairline) solid var(--border-hairline);margin:0}
+[hidden]{display:none!important}
+table{border-collapse:collapse}
+img{display:block;max-width:100%}
+
+@keyframes kl-spin{to{rotate:360deg}}

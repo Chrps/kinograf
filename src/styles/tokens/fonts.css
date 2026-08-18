@@ -1,0 +1,22 @@
+/* FONTS — two families, both freely licensed (OFL) and self-hostable.
+   Libre Franklin  : proportional. Prose, titles, labels. An American gothic with
+                     tall x-height and honest, slightly irregular curves — reads as
+                     workshop signage rather than SaaS neutrality.
+   IBM Plex Mono   : structural. Every figure, date, runtime, ID, count, rating,
+                     keyboard hint. True tabular figures, low contrast, no quirk.
+
+   SHIPPING NOTE: the .woff2 binaries are not in this repo yet. The @font-face
+   block below is the intended production wiring (drop files into assets/fonts/).
+   Until then the @import keeps specimens rendering. Delete the @import before
+   shipping — the system is committed to self-hosted assets, no CDN. */
+
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,300..800;1,400&family=IBM+Plex+Mono:wght@400;450;500;600&display=swap");
+
+/* PRODUCTION (uncomment once assets/fonts/ is populated):
+@font-face{font-family:"Libre Franklin";src:url("../assets/fonts/LibreFranklin-Variable.woff2") format("woff2-variations");font-weight:300 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Libre Franklin";src:url("../assets/fonts/LibreFranklin-Italic-Variable.woff2") format("woff2-variations");font-weight:300 800;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/IBMPlexMono-Text.woff2") format("woff2");font-weight:450;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+*/

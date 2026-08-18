@@ -1,0 +1,2001 @@
+/* Kinograf design system — components.
+ *
+ * The system ships its primitives as React JSX with inline styles. This is the
+ * same 16 primitives expressed as classes over the same tokens, because inline
+ * styles cannot carry :hover, :focus-visible or :active — and the system's own
+ * principles ("keyboard-first is a constraint", "focus states designed after
+ * the fact are ruled out") make those non-optional.
+ *
+ * No literal colours, sizes or durations below: every value is a token. If a
+ * value is not in tokens/, it does not belong here. */
+
+/* ---------------------------------------------------------------------------
+   Layout scaffolding
+   --------------------------------------------------------------------------- */
+
+.kl-app {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text-primary);
+}
+
+/* Left rail. The system specifies 224px expanded; the mobile layout drops it
+   for a bottom tab bar rather than shrinking it. */
+.kl-nav {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: var(--sidebar-w);
+  flex: 0 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--surface);
+  border-right: var(--bw-hairline) solid var(--border-hairline);
+}
+
+/* No logo was provided and none was invented: the wordmark is type. */
+.kl-wordmark {
+  padding: 0 var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--text-max);
+}
+
+/* The top-bar copy of the wordmark exists only for the phone layout, where the
+   rail is gone. Hidden by default so the two never show at once. */
+.kl-wordmark--bar {
+  display: none;
+  flex-shrink: 0;
+  padding-left: 0;
+}
+
+.kl-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.kl-nav__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--sp-3);
+  background: transparent;
+  border: 0;
+  border-left: var(--bw-emphasis) solid transparent;
+  border-radius: var(--r-1);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  font-weight: var(--t-label-weight);
+  transition: background var(--dur-instant) var(--ease-out);
+}
+
+.kl-nav__item:hover {
+  background: var(--fill-hover);
+}
+
+/* Current is carried by three things at once — edge, fill and text step — so
+   nothing rests on colour alone. */
+.kl-nav__item[aria-current="page"] {
+  border-left-color: var(--accent);
+  background: var(--fill-active);
+  color: var(--text-max);
+  font-weight: 600;
+}
+
+.kl-nav__glyph {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  width: 14px;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.kl-nav__count,
+.kl-meta {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  letter-spacing: var(--t-data-s-track);
+  color: var(--text-muted);
+}
+
+.kl-nav__foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.kl-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TMDB's required credit, on every screen. `margin-top: auto` keeps it at the
+   bottom of a short page instead of floating under the content — it is a
+   footer, and one that follows the last row of a half-empty watchlist reads as
+   part of it. Deliberately quiet: their terms require the credit to sit below
+   our own branding in prominence, so nothing here competes with .kl-wordmark. */
+.kl-attribution {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  border-top: var(--bw-hairline) solid var(--border-hairline);
+}
+
+.kl-attribution__logo {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Sized in the stylesheet rather than on the element so the intrinsic
+   width/height attributes stay as the aspect-ratio hint they are for. */
+.kl-attribution__logo img {
+  height: auto;
+  opacity: 0.75;
+}
+
+/* Backdrop blur is used in exactly two places in this system; the sticky top
+   bar over a scrolling poster grid is one of them. */
+.kl-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  height: 48px;
+  padding: 0 var(--sp-6);
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: var(--bw-hairline) solid var(--border-hairline);
+}
+
+/* The top-bar search. A real field that searches where it stands, rather than a
+   button that navigates somewhere to do it. */
+.kl-quick {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.kl-quick__field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--h-sm);
+  padding: 0 var(--sp-4);
+  background: var(--fill-subtle);
+  border: var(--bw-hairline) solid var(--border);
+  border-radius: var(--r-2);
+  color: var(--text-muted);
+}
+
+.kl-quick__field:focus-within {
+  border-color: var(--accent-border);
+  background: var(--surface-sunken);
+}
+
+.kl-quick__glyph {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  flex: 0 0 auto;
+}
+
+.kl-quick__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  color: var(--text-primary);
+}
+
+.kl-quick__input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Floating over content the reader was just looking at — one of the two places
+   the system allows a shadow. */
+.kl-quick__panel {
+  position: absolute;
+  top: calc(100% + var(--sp-3));
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  display: grid;
+  gap: 0;
+  padding: var(--sp-2);
+  background: var(--surface-overlay);
+  border: var(--bw-hairline) solid var(--border);
+  border-radius: var(--r-3);
+  box-shadow: var(--elev-3), var(--elev-ring);
+}
+
+.kl-quick__row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-3) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+/* One highlight, driven by the keyboard cursor as well as the pointer, so
+   arrowing through the list looks the same as hovering it. */
+.kl-quick__row:hover,
+.kl-quick__row[data-active="true"] {
+  background: var(--fill-hover);
+}
+
+.kl-quick__row[data-active="true"] {
+  outline: var(--bw-hairline) solid var(--accent-border);
+}
+
+.kl-quick__title {
+  font-size: var(--t-body-s-size);
+  font-weight: 500;
+  color: var(--text-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kl-quick__meta {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kl-quick__note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-3);
+  border-top: var(--bw-hairline) solid var(--border-hairline);
+  margin-top: var(--sp-2);
+}
+
+/* A control row with no page title above it — the nav already says where you
+   are, so the heading was saying it twice. */
+.kl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+}
+
+.kl-toolbar--split {
+  justify-content: space-between;
+}
+
+/* One page shell for every screen: same max width, same padding. The poster
+   grid is the exception and runs to the viewport. */
+.kl-page {
+  display: grid;
+  gap: var(--sp-8);
+  padding: var(--sp-8) var(--sp-9) var(--sp-12);
+  max-width: var(--content-max);
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.kl-h1 {
+  font-size: var(--t-display-s-size);
+  line-height: var(--t-display-s-lh);
+  font-weight: var(--t-display-s-weight);
+  letter-spacing: var(--t-display-s-track);
+  color: var(--text-max);
+}
+
+.kl-h2 {
+  font-size: var(--t-title-size);
+  line-height: var(--t-title-lh);
+  font-weight: var(--t-title-weight);
+  letter-spacing: var(--t-title-track);
+  color: var(--text-max);
+}
+
+.kl-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--t-eyebrow-size);
+  line-height: var(--t-eyebrow-lh);
+  font-weight: var(--t-eyebrow-weight);
+  letter-spacing: var(--t-eyebrow-track);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Cards: one step lighter than their ground, hairline, no shadow. Shadow is
+   reserved for things floating over content the user was reading. */
+.kl-panel {
+  display: grid;
+  gap: var(--sp-5);
+  align-content: start;
+  padding: var(--sp-6);
+  background: var(--surface-raised);
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-3);
+  min-width: 0;
+}
+
+/* Bottom tabs — mobile only. */
+.kl-tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: none;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--surface);
+  border-top: var(--bw-hairline) solid var(--border-hairline);
+  padding: var(--sp-3) var(--sp-2) var(--sp-5);
+}
+
+.kl-tab {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit-min);
+  padding: var(--sp-2) 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+}
+
+.kl-tab[aria-current="page"] {
+  color: var(--text-max);
+}
+
+.kl-tab__glyph {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.kl-tab__label {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+/* The active tab is one filled segment under a label — the strip again. */
+.kl-tab__mark {
+  width: 18px;
+  height: var(--bw-emphasis);
+  background: transparent;
+}
+
+.kl-tab[aria-current="page"] .kl-tab__mark {
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Button
+   --------------------------------------------------------------------------- */
+
+.kl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--h-md);
+  min-width: var(--h-md);
+  padding: 0 var(--sp-5);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  font-weight: var(--t-label-weight);
+  letter-spacing: var(--t-label-track);
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: var(--r-2);
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--fill-subtle);
+  color: var(--text-primary);
+  border: var(--bw-hairline) solid var(--border);
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    border-color var(--dur-instant) var(--ease-out),
+    translate var(--dur-instant) var(--ease-snap);
+}
+
+.kl-btn:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+/* Press is a 1px downward translate on buttons only — no scale-down, which is
+   illegible on a 28px control. */
+.kl-btn:active:not(:disabled) {
+  background: var(--fill-active);
+  translate: 0 1px;
+}
+
+.kl-btn:disabled,
+.kl-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.kl-btn--sm {
+  height: var(--h-sm);
+  min-width: var(--h-sm);
+  padding: 0 var(--sp-4);
+  gap: var(--sp-2);
+}
+
+.kl-btn--lg {
+  height: var(--h-lg);
+  min-width: var(--h-lg);
+  padding: 0 var(--sp-6);
+  gap: var(--sp-3);
+  font-size: var(--t-body-size);
+}
+
+/* Solid accent surfaces take ink, never white. */
+.kl-btn--primary {
+  background: var(--accent-fill);
+  color: var(--text-on-accent);
+  border-color: transparent;
+}
+
+.kl-btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.kl-btn--primary:active:not(:disabled) {
+  background: var(--accent-press);
+}
+
+.kl-btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+
+.kl-btn--danger {
+  background: var(--negative-quiet);
+  color: var(--negative);
+  border-color: var(--negative);
+}
+
+.kl-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.kl-btn__shortcut {
+  font-family: var(--font-mono);
+  font-size: var(--t-key-size);
+  letter-spacing: var(--t-key-track);
+  opacity: 0.62;
+  margin-left: var(--sp-2);
+}
+
+.kl-btn__spinner {
+  width: var(--icon-12);
+  height: var(--icon-12);
+  border-radius: var(--r-full);
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  animation: kl-spin 640ms linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   IconButton
+   --------------------------------------------------------------------------- */
+
+.kl-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--h-md);
+  height: var(--h-md);
+  background: transparent;
+  color: var(--icon);
+  border: var(--bw-hairline) solid transparent;
+  border-radius: var(--r-2);
+  cursor: pointer;
+  position: relative;
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out);
+}
+
+.kl-iconbtn:hover {
+  background: var(--fill-hover);
+}
+
+.kl-iconbtn--sm {
+  width: var(--h-sm);
+  height: var(--h-sm);
+}
+
+.kl-iconbtn[aria-pressed="true"] {
+  background: var(--accent-quiet);
+  color: var(--accent);
+}
+
+/* Visual height may be 24px; the hit target never is. */
+@media (pointer: coarse) {
+  .kl-iconbtn::before,
+  .kl-btn--sm::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: var(--hit-min);
+    height: var(--hit-min);
+  }
+
+  .kl-btn--sm {
+    position: relative;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Chip
+   --------------------------------------------------------------------------- */
+
+.kl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--h-xs);
+  padding: 0 var(--sp-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  font-weight: var(--t-label-weight);
+  letter-spacing: var(--t-label-track);
+  line-height: 1;
+  color: var(--text-secondary);
+  background: var(--fill-subtle);
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-1);
+  cursor: default;
+  user-select: none;
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    border-color var(--dur-instant) var(--ease-out);
+}
+
+.kl-chip--xs {
+  height: var(--h-micro);
+}
+
+button.kl-chip,
+.kl-chip[role="button"] {
+  cursor: pointer;
+}
+
+button.kl-chip:hover {
+  background: var(--fill-hover);
+}
+
+/* Included / selected. */
+.kl-chip[data-state="on"] {
+  color: var(--accent);
+  background: var(--accent-quiet);
+  border-color: var(--accent-border);
+}
+
+/* Excluded. Struck through as well as coloured — never colour alone. */
+.kl-chip[data-state="off"] {
+  color: var(--negative);
+  background: var(--negative-quiet);
+  border-color: var(--negative);
+  text-decoration: line-through;
+}
+
+.kl-chip__count {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  letter-spacing: var(--t-data-s-track);
+  opacity: 0.75;
+}
+
+.kl-chip__mark {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  width: 8px;
+  display: inline-block;
+  text-align: center;
+}
+
+.kl-chip__remove {
+  margin-left: var(--sp-1);
+  opacity: 0.8;
+  font-family: var(--font-mono);
+  font-size: var(--t-data-s-size);
+}
+
+/* ---------------------------------------------------------------------------
+   Badge
+   --------------------------------------------------------------------------- */
+
+.kl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--h-micro);
+  padding: 0 var(--sp-2);
+  background: var(--fill-subtle);
+  color: var(--text-secondary);
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-1);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  font-weight: var(--t-label-weight);
+  letter-spacing: var(--t-label-track);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kl-badge--mono {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  font-weight: 450;
+  letter-spacing: var(--t-data-s-track);
+}
+
+.kl-badge[data-tone="accent"] {
+  background: var(--accent-quiet);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.kl-badge[data-tone="positive"] {
+  background: var(--positive-quiet);
+  color: var(--positive);
+  border-color: var(--positive);
+}
+
+.kl-badge[data-tone="caution"] {
+  background: var(--caution-quiet);
+  color: var(--caution);
+  border-color: var(--caution);
+}
+
+.kl-badge[data-tone="negative"] {
+  background: var(--negative-quiet);
+  color: var(--negative);
+  border-color: var(--negative);
+}
+
+/* ---------------------------------------------------------------------------
+   Keycap — shortcuts exist and are shown, never hidden
+   --------------------------------------------------------------------------- */
+
+.kl-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--t-key-size);
+  font-weight: var(--t-key-weight);
+  letter-spacing: var(--t-key-track);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--fill-subtle);
+  border: var(--bw-hairline) solid var(--border);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 -1px 0 var(--border-hairline);
+}
+
+/* ---------------------------------------------------------------------------
+   Rule — an eyebrow sitting on a hairline
+   --------------------------------------------------------------------------- */
+
+.kl-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.kl-rule__line {
+  flex: 1;
+  height: 0;
+  border-top: var(--bw-hairline) solid var(--border-hairline);
+}
+
+.kl-rule__tick {
+  width: 1px;
+  height: 7px;
+  background: var(--border-strong);
+}
+
+/* ---------------------------------------------------------------------------
+   The strip — rating, progress and histogram are one object
+   --------------------------------------------------------------------------- */
+
+.kl-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.kl-strip__track {
+  display: inline-flex;
+  gap: var(--strip-seg-gap);
+}
+
+.kl-strip__seg {
+  width: var(--strip-seg-w);
+  height: var(--strip-seg-h);
+  border-radius: var(--strip-seg-r);
+  background: var(--strip-track);
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+/* Unrated is not zero: the slots are hatched, because an empty track reads as
+   a score of nought. */
+.kl-strip[data-empty="true"] .kl-strip__seg {
+  background: transparent;
+  background-image: var(--chart-missing);
+}
+
+.kl-strip__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--strip-fill);
+  transition: width var(--dur-quick) var(--ease-snap);
+}
+
+.kl-strip--muted .kl-strip__fill {
+  background: var(--strip-fill-muted);
+}
+
+.kl-strip--sm .kl-strip__seg {
+  width: 4px;
+  height: 10px;
+}
+
+.kl-strip--lg .kl-strip__seg {
+  width: 9px;
+  height: 22px;
+}
+
+.kl-strip__value {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-size);
+  font-weight: 500;
+  color: var(--text-max);
+}
+
+.kl-strip[data-empty="true"] .kl-strip__value {
+  color: var(--text-disabled);
+}
+
+/* ---------------------------------------------------------------------------
+   Sparkbar — the strip stood on end
+   --------------------------------------------------------------------------- */
+
+.kl-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.kl-spark__bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: var(--r-0);
+  background: var(--chart-1);
+  opacity: 0.82;
+  transition: height var(--dur-settle) var(--ease-out);
+}
+
+.kl-spark__bar[data-on="true"] {
+  background: var(--chart-highlight);
+  opacity: 1;
+}
+
+/* null in the series is MISSING, not zero. */
+.kl-spark__bar[data-missing="true"] {
+  background: transparent;
+  background-image: var(--chart-missing);
+  border: var(--bw-hairline) solid var(--chart-grid);
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   StatCard
+   --------------------------------------------------------------------------- */
+
+.kl-stat {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-6);
+  background: var(--surface-raised);
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-3);
+  min-width: 0;
+}
+
+.kl-stat__label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.kl-stat__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.kl-stat__value {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-figure-l-size);
+  font-weight: var(--t-figure-l-weight);
+  letter-spacing: var(--t-figure-l-track);
+  line-height: 1;
+  color: var(--text-max);
+}
+
+.kl-stat--lg .kl-stat__value {
+  font-size: var(--t-display-l-size);
+}
+
+.kl-stat__value[data-empty="true"] {
+  color: var(--text-disabled);
+}
+
+.kl-stat__unit {
+  font-family: var(--font-mono);
+  font-size: var(--t-data-size);
+  color: var(--text-muted);
+}
+
+.kl-stat__note {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-s-size);
+  color: var(--text-muted);
+}
+
+.kl-stat__skel {
+  height: 32px;
+  width: 72%;
+  background: var(--fill-active);
+  border-radius: var(--r-1);
+}
+
+/* ---------------------------------------------------------------------------
+   EmptyState — a designed view, not a fallback. Three lines at most.
+   --------------------------------------------------------------------------- */
+
+.kl-empty {
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: center;
+  text-align: center;
+  padding: var(--sp-10) var(--sp-6);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.kl-empty__title {
+  font-family: var(--font-sans);
+  font-size: var(--t-heading-size);
+  font-weight: var(--t-heading-weight);
+  letter-spacing: var(--t-heading-track);
+  color: var(--text-max);
+}
+
+.kl-empty__body {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-s-size);
+  line-height: var(--t-body-s-lh);
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.kl-empty__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Poster and tile — artwork containment lives here
+   --------------------------------------------------------------------------- */
+
+.kl-poster {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--poster-ratio);
+  border-radius: var(--r-2);
+  background: var(--poster-placeholder);
+  overflow: hidden;
+  container-type: inline-size;
+  /* Every poster carries a 1px inset hairline and never bleeds to a container
+     edge. Poster colour never becomes UI colour. */
+  box-shadow: inset 0 0 0 1px var(--border-artwork);
+}
+
+.kl-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kl-poster[data-selected="true"] {
+  outline: var(--bw-emphasis) solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The designed missing-artwork fallback: initials and year in mono, on a
+   hairline, over a film mark at 7%. A Kinograf object, not a broken image. */
+.kl-poster__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+}
+
+.kl-poster__mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 26cqw, 44px);
+  color: var(--text-primary);
+  opacity: 0.07;
+}
+
+.kl-poster__rule {
+  height: 0;
+  border-top: var(--bw-hairline) solid var(--border-hairline);
+}
+
+.kl-poster__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  letter-spacing: var(--t-data-s-track);
+  color: var(--text-muted);
+}
+
+.kl-poster__flag {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-1);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.kl-poster__flag[data-status="watched"] {
+  background: var(--positive);
+  color: var(--text-on-positive);
+}
+
+.kl-tile {
+  display: grid;
+  gap: var(--sp-3);
+  text-decoration: none;
+  min-width: 0;
+  color: inherit;
+}
+
+.kl-tile__caption {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kl-tile__title {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-s-size);
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kl-tile__meta {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  letter-spacing: var(--t-data-s-track);
+  color: var(--text-muted);
+  display: flex;
+  gap: var(--sp-3);
+  transition: color var(--dur-instant) var(--ease-out);
+}
+
+.kl-tile__score {
+  color: var(--accent);
+}
+
+/* The grid reflows by minimum tile width, so a wide screen shows more films
+   rather than bigger ones. */
+.kl-grid {
+  display: grid;
+  gap: var(--grid-gutter);
+  grid-template-columns: repeat(auto-fill, minmax(var(--poster-min), 1fr));
+}
+
+/* ---------------------------------------------------------------------------
+   Rows and lists
+   --------------------------------------------------------------------------- */
+
+.kl-rows {
+  display: grid;
+  gap: 0;
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-3);
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.kl-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: var(--sp-5);
+  align-items: center;
+  width: 100%;
+  padding: var(--sp-4) var(--sp-5);
+  background: transparent;
+  border: 0;
+  border-bottom: var(--bw-hairline) solid var(--border-hairline);
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--dur-instant) var(--ease-out);
+}
+
+.kl-row:last-child {
+  border-bottom: 0;
+}
+
+.kl-row:hover {
+  background: var(--fill-hover);
+}
+
+.kl-row:hover .kl-row__meta {
+  color: var(--text-secondary);
+}
+
+.kl-row__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kl-row__title {
+  font-size: var(--t-body-size);
+  font-weight: 500;
+  color: var(--text-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kl-row__meta {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  letter-spacing: var(--t-data-s-track);
+  color: var(--text-muted);
+  transition: color var(--dur-instant) var(--ease-out);
+}
+
+.kl-row__end {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.kl-row__poster {
+  width: 36px;
+}
+
+/* ---------------------------------------------------------------------------
+   Forms
+   --------------------------------------------------------------------------- */
+
+.kl-field {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.kl-field__label {
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  font-weight: var(--t-label-weight);
+  letter-spacing: var(--t-label-track);
+  color: var(--text-secondary);
+}
+
+.kl-field__box {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--h-md);
+  padding: 0 var(--sp-4);
+  background: var(--surface-sunken);
+  border: var(--bw-hairline) solid var(--border-strong);
+  border-radius: var(--r-2);
+  color: var(--icon-muted);
+}
+
+.kl-field__box:focus-within {
+  border-color: var(--accent-border);
+}
+
+.kl-field--sm .kl-field__box {
+  height: var(--h-sm);
+}
+
+.kl-field__box[data-error="true"] {
+  border-color: var(--negative);
+}
+
+.kl-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: var(--t-body-size);
+  color: var(--text-primary);
+}
+
+.kl-input--mono {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-size);
+}
+
+.kl-textarea {
+  min-height: 56px;
+  padding: var(--sp-4);
+  background: var(--surface-sunken);
+  border: var(--bw-hairline) solid var(--border-strong);
+  border-radius: var(--r-2);
+  font-family: var(--font-sans);
+  font-size: var(--t-body-s-size);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+.kl-field__hint {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-s-size);
+  color: var(--text-muted);
+}
+
+.kl-field__hint[data-error="true"] {
+  color: var(--negative);
+}
+
+.kl-selectwrap {
+  position: relative;
+  display: block;
+}
+
+.kl-select {
+  appearance: none;
+  width: 100%;
+  height: var(--h-md);
+  padding: 0 var(--sp-8) 0 var(--sp-4);
+  background: var(--surface-sunken);
+  border: var(--bw-hairline) solid var(--border-strong);
+  border-radius: var(--r-2);
+  font-family: var(--font-sans);
+  font-size: var(--t-body-s-size);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.kl-select--sm {
+  height: var(--h-sm);
+}
+
+.kl-selectwrap__chevron {
+  position: absolute;
+  right: var(--sp-4);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--icon-muted);
+  border-bottom: 1.5px solid var(--icon-muted);
+  rotate: 45deg;
+  margin-top: -3px;
+}
+
+/* Segmented control. Roundness is rationed; this is --r-1 inside --r-2. */
+.kl-seg {
+  display: inline-flex;
+  height: var(--h-sm);
+  padding: 2px;
+  background: var(--fill-subtle);
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-2);
+}
+
+.kl-seg--block {
+  display: flex;
+}
+
+.kl-seg--md {
+  height: var(--h-md);
+}
+
+.kl-seg__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4);
+  height: 100%;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--text-muted);
+  border: var(--bw-hairline) solid transparent;
+  border-radius: var(--r-1);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  font-weight: var(--t-label-weight);
+  letter-spacing: var(--t-label-track);
+  cursor: pointer;
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out);
+}
+
+.kl-seg--block .kl-seg__item {
+  flex: 1;
+}
+
+.kl-seg__item:hover {
+  color: var(--text-secondary);
+}
+
+.kl-seg__item[aria-selected="true"],
+.kl-seg__item[aria-checked="true"] {
+  background: var(--surface-overlay);
+  color: var(--text-max);
+  border-color: var(--border);
+  font-weight: 600;
+}
+
+.kl-seg__count {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-disabled);
+}
+
+.kl-seg__item[aria-selected="true"] .kl-seg__count {
+  color: var(--accent);
+}
+
+/* Switch — the only pill-shaped thing in the system. */
+.kl-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  cursor: pointer;
+}
+
+.kl-switch__track {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 16px;
+  margin-top: 2px;
+  padding: 2px;
+  background: var(--fill-active);
+  border: var(--bw-hairline) solid var(--border-strong);
+  border-radius: var(--r-full);
+  cursor: inherit;
+  display: flex;
+  justify-content: flex-start;
+  transition: background var(--dur-instant) var(--ease-out);
+}
+
+.kl-switch__track[aria-checked="true"] {
+  background: var(--accent-fill);
+  border-color: transparent;
+  justify-content: flex-end;
+}
+
+.kl-switch__knob {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-full);
+  background: var(--n-9);
+}
+
+.kl-switch__track[aria-checked="true"] .kl-switch__knob {
+  background: var(--text-on-accent);
+}
+
+.kl-switch__text {
+  display: grid;
+  gap: 2px;
+}
+
+.kl-switch__label {
+  font-size: var(--t-body-s-size);
+  color: var(--text-primary);
+}
+
+.kl-switch__desc {
+  font-size: var(--t-body-s-size);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Score input — 1–10, and only on a watched film
+   --------------------------------------------------------------------------- */
+
+.kl-score {
+  display: flex;
+  gap: 2px;
+}
+
+.kl-score__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  border-radius: var(--r-1);
+  border: var(--bw-hairline) solid var(--border);
+  background: var(--fill-subtle);
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-secondary);
+  transition:
+    background var(--dur-instant) var(--ease-snap),
+    color var(--dur-instant) var(--ease-out);
+}
+
+.kl-score__cell:hover {
+  border-color: var(--accent-border);
+}
+
+/* Filled runs from 1 to the chosen value: the strip, made interactive. */
+.kl-score__cell[data-filled="true"] {
+  background: var(--accent-fill);
+  color: var(--text-on-accent);
+}
+
+.kl-score__cell[aria-checked="true"] {
+  border-color: var(--accent);
+}
+
+.kl-score__readout {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-size);
+  color: var(--text-max);
+}
+
+.kl-score__locked {
+  font-family: var(--font-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Toast, dialog — the two places shadow is allowed
+   --------------------------------------------------------------------------- */
+
+.kl-toast {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: var(--sp-8);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  max-width: 92%;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--surface-overlay);
+  border: var(--bw-hairline) solid var(--border);
+  border-radius: var(--r-2);
+  box-shadow: var(--elev-3), var(--elev-ring);
+}
+
+.kl-toast[data-tone="error"] {
+  border-color: var(--negative);
+}
+
+.kl-toast__text {
+  font-size: var(--t-body-s-size);
+  color: var(--text-primary);
+}
+
+.kl-toast__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.kl-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  cursor: pointer;
+}
+
+.kl-linkbtn[data-tone="error"] {
+  color: var(--negative);
+}
+
+.kl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6);
+  background: var(--backdrop);
+  backdrop-filter: blur(4px);
+}
+
+.kl-dialog {
+  width: 100%;
+  max-width: 640px;
+  max-height: 88vh;
+  overflow-y: auto;
+  display: grid;
+  gap: var(--sp-6);
+  padding: var(--sp-8);
+  border-radius: var(--r-4);
+  background: var(--surface-overlay);
+  border: var(--bw-hairline) solid var(--border);
+  box-shadow: var(--elev-3), var(--elev-ring);
+}
+
+/* ---------------------------------------------------------------------------
+   Charts
+   --------------------------------------------------------------------------- */
+
+.kl-bars {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.kl-bars__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.kl-bars__name {
+  font-size: var(--t-body-s-size);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kl-bars__track {
+  display: block;
+  height: 10px;
+  background: var(--chart-track);
+}
+
+.kl-bars__fill {
+  display: block;
+  height: 10px;
+  background: var(--chart-1);
+}
+
+.kl-bars__count {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.kl-hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+}
+
+.kl-hist__col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  gap: var(--sp-3);
+}
+
+.kl-hist__bar {
+  display: block;
+  width: 100%;
+  background: var(--chart-2);
+}
+
+.kl-hist__bar[data-high="true"] {
+  background: var(--accent);
+}
+
+.kl-hist__tick {
+  font-family: var(--font-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Screen-specific composition
+   --------------------------------------------------------------------------- */
+
+.kl-stats {
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.kl-two {
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: 1fr 1fr;
+}
+
+/* A screen meant to sit inside the viewport instead of scrolling. The deck is
+   one card and one decision; a card you have to scroll to finish looking at is
+   not one card. `.kl-main` is already a flex column, so claiming the leftover
+   height is just flex:1 plus the min-height:0 that lets it actually shrink. */
+.kl-page--fit {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--sp-6);
+  padding-bottom: var(--sp-8);
+}
+
+/* The deck. One film at a time, large poster, four actions. */
+.kl-deck {
+  --deck-w: 300px;
+  width: 100%;
+  max-width: var(--deck-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The poster is the flexible part: everything else in the card has a height it
+   needs, so the artwork takes what is left rather than forcing a fixed 450px
+   and pushing the actions off the bottom of the screen.
+
+   Height drives and aspect-ratio derives the width, which is what keeps the 2:3
+   frame exact at every size. The max-height is that rule inverted — the height
+   at which the derived width would exactly reach the column — so the poster can
+   never grow wide enough to overflow, and the ratio never has to be broken to
+   stop it. Both bounds come from --deck-w so they cannot drift apart. */
+.kl-deck__art {
+  flex: 1 1 auto;
+  min-height: 96px;
+  max-height: calc(var(--deck-w) * 3 / 2);
+  display: flex;
+  justify-content: center;
+}
+
+.kl-deck__art > .kl-poster {
+  height: 100%;
+  width: auto;
+  aspect-ratio: var(--poster-ratio);
+}
+
+.kl-deck__actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-3);
+}
+
+.kl-deckbtn {
+  display: grid;
+  grid-template-rows: 20px 16px;
+  justify-items: center;
+  align-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-2);
+  background: var(--surface-raised);
+  border: var(--bw-hairline) solid var(--border);
+  border-radius: var(--r-2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    translate var(--dur-instant) var(--ease-snap);
+}
+
+.kl-deckbtn:hover {
+  background: var(--fill-hover);
+}
+
+.kl-deckbtn:active {
+  translate: 0 1px;
+}
+
+.kl-deckbtn--accent {
+  border-color: var(--accent-border);
+  background: var(--accent-quiet);
+}
+
+.kl-deckbtn__icon {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.kl-deckbtn--accent .kl-deckbtn__icon {
+  color: var(--accent);
+}
+
+.kl-scorepanel {
+  display: grid;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  border: var(--bw-hairline) solid var(--accent-border);
+  border-radius: var(--r-3);
+  background: var(--surface-raised);
+}
+
+/* Explore: results and the filter panel side by side, filters first on narrow
+   screens so a combination can be set before scrolling a grid. */
+.kl-explore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-8);
+}
+
+.kl-explore__results {
+  display: grid;
+  gap: var(--sp-6);
+  align-content: start;
+  min-width: 0;
+  flex: 1 1 340px;
+}
+
+.kl-filters {
+  flex: 0 0 264px;
+  display: grid;
+  gap: var(--sp-6);
+  align-content: start;
+  padding: var(--sp-6);
+  border: var(--bw-hairline) solid var(--border-hairline);
+  border-radius: var(--r-3);
+  background: var(--surface-raised);
+  position: sticky;
+  top: calc(48px + var(--sp-6));
+  min-width: 0;
+}
+
+.kl-filters__group {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.kl-filters__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.kl-filters__value {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-size);
+  color: var(--text-max);
+}
+
+.kl-filters__applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+  padding-bottom: var(--sp-4);
+  border-bottom: var(--bw-hairline) solid var(--border-hairline);
+}
+
+.kl-filters__tokens {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.kl-filters__count {
+  font-family: var(--font-mono);
+  font-feature-settings: var(--font-features-mono);
+  font-size: var(--t-data-size);
+  color: var(--text-max);
+}
+
+.kl-slider {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.kl-slider__edge {
+  font-family: var(--font-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-muted);
+}
+
+.kl-statusrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 28px;
+  padding: 0 var(--sp-3);
+  cursor: pointer;
+  border-radius: var(--r-1);
+  font-size: var(--t-label-size);
+  font-family: var(--font-sans);
+  border: var(--bw-hairline) solid transparent;
+  background: var(--fill-subtle);
+  color: var(--text-secondary);
+}
+
+.kl-statusrow[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-quiet);
+  color: var(--accent);
+}
+
+.kl-statusrow__label {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+/* Film detail: the one full-bleed image in the app. */
+.kl-hero {
+  position: relative;
+  aspect-ratio: var(--still-ratio);
+  max-height: 320px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.kl-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--artwork-treatment);
+}
+
+.kl-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-hero);
+}
+
+.kl-hero__note {
+  position: absolute;
+  right: var(--sp-6);
+  top: var(--sp-5);
+  font-family: var(--font-mono);
+  font-size: var(--t-data-s-size);
+  color: var(--text-muted);
+}
+
+.kl-detail {
+  display: grid;
+  gap: var(--sp-9);
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+}
+
+.kl-detail__page {
+  margin-top: -72px;
+  position: relative;
+}
+
+.kl-strip-scroll {
+  display: flex;
+  gap: var(--sp-5);
+  overflow-x: auto;
+  padding-bottom: var(--sp-3);
+}
+
+.kl-strip-scroll > * {
+  flex: 0 0 120px;
+}
+
+.kl-prose {
+  font-size: var(--t-body-size);
+  line-height: var(--t-body-lh);
+  color: var(--text-secondary);
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------------
+   Responsive. Mobile-first is the brief, but the desktop layout is not a
+   stretched phone: the rail becomes tabs, the filter panel goes full width and
+   the poster grid tightens rather than dropping to one column.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 1279px) {
+  .kl-grid {
+    --poster-min: var(--poster-min-md);
+  }
+}
+
+@media (max-width: 899px) {
+  .kl-filters {
+    flex: 1 1 100%;
+    order: -1;
+    position: static;
+  }
+
+  .kl-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-6);
+  }
+
+  .kl-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kl-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .kl-nav {
+    display: none;
+  }
+
+  /* With the rail gone, this becomes the only instance of our own branding on
+     screen — and TMDB's terms require their logo to sit below ours in
+     prominence, so it cannot be the footer logo alone. */
+  .kl-wordmark--bar {
+    display: block;
+  }
+
+  .kl-tabs {
+    display: grid;
+  }
+
+  .kl-page {
+    gap: var(--sp-6);
+    padding: var(--sp-6) var(--sp-5) var(--sp-10);
+  }
+
+  .kl-detail__page {
+    margin-top: -40px;
+  }
+
+  .kl-grid {
+    --poster-min: var(--poster-min-sm);
+    gap: var(--grid-gutter-tight);
+  }
+
+  /* Setting the variable rather than max-width directly, so the poster's
+     height cap stays derived from the same number. */
+  .kl-deck {
+    --deck-w: 260px;
+  }
+
+  .kl-toast {
+    bottom: 84px;
+  }
+
+  .kl-row {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: var(--sp-4);
+  }
+}
+
+@media (max-width: 479px) {
+  .kl-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}

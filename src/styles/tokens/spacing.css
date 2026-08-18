@@ -1,0 +1,74 @@
+/* SPACE, SIZING, RHYTHM
+   Base unit 4px. The scale is denser at the bottom than a typical web scale
+   because most decisions in this UI happen between 4 and 16px. */
+
+:root{
+  --u:4px; /* @kind spacing */
+  --sp-0:0px;
+  --sp-1:2px;    /* optical nudges, icon-to-figure */
+  --sp-2:4px;    /* inside a chip, between a glyph and its label */
+  --sp-3:6px;    /* control inner padding (y) */
+  --sp-4:8px;    /* the workhorse: between related rows, control inner padding (x) */
+  --sp-5:12px;   /* between fields, table cell padding */
+  --sp-6:16px;   /* card padding, between groups */
+  --sp-7:20px;
+  --sp-8:24px;   /* between sections inside a panel */
+  --sp-9:32px;   /* between panels */
+  --sp-10:40px;
+  --sp-11:56px;  /* above a page title */
+  --sp-12:72px;  /* between major page regions */
+
+  /* radii — small and consistent. Nothing in this system is pill-shaped except
+     a true toggle, because roundness reads as consumer software. */
+  --r-0:0px;      /* rules, table edges, chart bars */
+  --r-1:2px;      /* chips, keycaps, small inputs */
+  --r-2:3px;      /* buttons, inputs, poster tiles */
+  --r-3:6px;      /* cards, popovers */
+  --r-4:10px;     /* dialogs, command palette */
+  --r-full:999px; /* switch track, avatar */
+
+  /* borders — one weight for structure, one for emphasis, one for focus */
+  --bw-hairline:1px; /* @kind spacing */
+  --bw-emphasis:2px; /* @kind spacing */   /* selected tile edge, active tab strip */
+  --bw-focus:2px; /* @kind spacing */
+
+  /* control heights — 4px steps, all divisible by the base unit */
+  --h-micro:20px;  /* inline chip, tag, count badge */
+  --h-xs:24px;     /* dense table action, filter chip */
+  --h-sm:28px;     /* toolbar buttons, segmented control */
+  --h-md:32px;     /* default button, input, select */
+  --h-lg:40px;     /* primary page action, search field */
+
+  /* hit targets — visual height may be 24px, the target never is.
+     Controls under 40px get an invisible ::before expanding to 44x44 on
+     (pointer:coarse). This is a rule, not a suggestion. */
+  --hit-min:44px;
+
+  /* icons — sized to the type role they sit beside, never freely */
+  --icon-12:12px;  /* beside data-s / eyebrow */
+  --icon-14:14px;  /* beside label / body-s */
+  --icon-16:16px;  /* beside body — the default */
+  --icon-20:20px;  /* beside title, standalone icon buttons */
+  --icon-24:24px;  /* nav rail, empty-state marks */
+  --icon-stroke:1.5px;
+
+  /* layout — a 12-column grid with a fixed gutter; the app is left-railed */
+  --rail-w:56px;         /* collapsed nav rail */
+  --sidebar-w:224px;     /* expanded nav / filter panel */
+  --content-max:1440px;  /* prose and dashboards stop; the poster grid does not */
+  --grid-gutter:16px; /* @kind spacing */
+  --grid-gutter-tight:8px; /* @kind spacing */
+
+  /* poster grid — reflow by MINIMUM TILE WIDTH, not by breakpoint count, so a
+     27" screen fills with more films rather than bigger ones.
+     grid-template-columns: repeat(auto-fill, minmax(var(--poster-min), 1fr)) */
+  --poster-min:132px; /* @kind spacing */      /* >=1280px: yields 8-10 columns at content width */
+  --poster-min-md:120px; /* @kind spacing */   /* 768-1279px */
+  --poster-min-sm:104px; /* @kind spacing */   /* <=480px: 3 columns on a 375pt phone, gutter 8px */
+  --poster-ratio:2/3; /* @kind spacing */      /* the canonical film poster */
+  --still-ratio:16/9; /* @kind spacing */      /* backdrops, stills, hero bands */
+  --card-ratio:3/4; /* @kind spacing */        /* editorial/list cards when a poster is cropped */
+
+  /* breakpoints (min-width) */
+  --bp-sm:480px; /* @kind spacing */ --bp-md:768px; /* @kind spacing */ --bp-lg:1024px; /* @kind spacing */ --bp-xl:1280px; /* @kind spacing */ --bp-2xl:1600px; /* @kind spacing */
+}

@@ -1,0 +1,81 @@
+/* App entry. The design system's tokens come first and are unmodified from
+   _ds/tokens; everything below is app chrome the system does not own. */
+@import "./tokens/fonts.css";
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+@import "./tokens/elevation.css";
+@import "./tokens/motion.css";
+@import "./tokens/data.css";
+@import "./tokens/base.css";
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--n-0);
+}
+
+/* Skeletons hold layout; the system rules out spinners standing in for it. */
+@keyframes kl-skel {
+  0% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+
+.kl-skel {
+  background: var(--surface-raised);
+  animation: kl-skel 1200ms ease-in-out infinite;
+}
+
+/* Hover fills are declared here rather than inline because inline styles
+   cannot express :hover. Press is a 1px translate on buttons only. */
+.kl-hover:hover {
+  background: var(--fill-hover);
+}
+
+.kl-press:active {
+  translate: 0 1px;
+}
+
+/* Posters do not zoom on hover — the tile gains an accent edge instead, which
+   is cheaper and does not disturb the grid. */
+.kl-tile:hover .kl-tile__art {
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.kl-tile:hover .kl-tile__meta {
+  color: var(--text-secondary);
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+  min-width: 0;
+  height: 20px;
+}
+
+/* Visually hidden but reachable by screen readers and focusable. */
+.kl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kl-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}

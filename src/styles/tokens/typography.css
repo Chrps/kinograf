@@ -1,0 +1,90 @@
+/* TYPE
+   THE BOUNDARY RULE (the one typographic law in this system):
+   Proportional (Libre Franklin) carries LANGUAGE — titles, prose, labels, buttons.
+   Monospace (IBM Plex Mono) carries anything a reader COMPARES, ALIGNS OR SCANS
+   IN A COLUMN — figures, dates, runtimes, years, counts, ratings, IDs, keyboard
+   hints, file sizes, percentages, chart ticks, table numerics.
+   The test is not "is it data", it is "would two of these ever stack".
+   A film's title is proportional even in a table. Its year is mono even in a sentence. */
+
+:root{
+  --font-sans:"Libre Franklin",ui-sans-serif,system-ui,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  /* every mono context ships tabular + slashed zero; the sans ships tabular
+     figures only where it must sit beside mono */
+  --font-features-mono:"tnum" 1,"zero" 1,"ss01" 1; /* @kind font */
+  --font-features-sans:"cv05" 1; /* @kind font */
+  --font-features-tabular:"tnum" 1; /* @kind font */
+
+  /* ---- scale. Small and confident: body is 14px, not 16px. Density comes from
+     type size and line height, not from cramming. ---- */
+
+  /* display-l — the one big number per view (films logged, hours watched) */
+  --t-display-l-size:40px; /* @kind font */
+  --t-display-l-lh:1.02; /* @kind font */
+  --t-display-l-weight:600; /* @kind font */
+  --t-display-l-track:-0.022em; /* @kind font */
+  /* display-s — page titles, film titles on a detail hero */
+  --t-display-s-size:28px; /* @kind font */
+  --t-display-s-lh:1.12; /* @kind font */
+  --t-display-s-weight:600; /* @kind font */
+  --t-display-s-track:-0.016em; /* @kind font */
+  /* title — panel and section titles, dialog headers */
+  --t-title-size:20px; /* @kind font */
+  --t-title-lh:1.22; /* @kind font */
+  --t-title-weight:600; /* @kind font */
+  --t-title-track:-0.010em; /* @kind font */
+  /* heading — card headers, subsection heads, list group titles */
+  --t-heading-size:16px; /* @kind font */
+  --t-heading-lh:1.32; /* @kind font */
+  --t-heading-weight:600; /* @kind font */
+  --t-heading-track:-0.005em; /* @kind font */
+  /* body — default. Prose, descriptions, film titles in lists */
+  --t-body-size:14px; /* @kind font */
+  --t-body-lh:1.5; /* @kind font */
+  --t-body-weight:400; /* @kind font */
+  --t-body-track:0em; /* @kind font */
+  /* body-s — secondary prose, table cells, metadata lines */
+  --t-body-s-size:13px; /* @kind font */
+  --t-body-s-lh:1.46; /* @kind font */
+  --t-body-s-weight:400; /* @kind font */
+  --t-body-s-track:0em; /* @kind font */
+  /* label — buttons, form labels, chips, nav items */
+  --t-label-size:12px; /* @kind font */
+  --t-label-lh:1.2; /* @kind font */
+  --t-label-weight:500; /* @kind font */
+  --t-label-track:0.006em; /* @kind font */
+  /* eyebrow — uppercase section markers above rules. The timetable heading. */
+  --t-eyebrow-size:11px; /* @kind font */
+  --t-eyebrow-lh:1.2; /* @kind font */
+  --t-eyebrow-weight:600; /* @kind font */
+  --t-eyebrow-track:0.09em; /* @kind font */
+
+  /* ---- mono roles ---- */
+  /* figure-l — the hero statistic when it needs to align with siblings */
+  --t-figure-l-size:32px; /* @kind font */
+  --t-figure-l-lh:1.0; /* @kind font */
+  --t-figure-l-weight:500; /* @kind font */
+  --t-figure-l-track:-0.014em; /* @kind font */
+  /* figure — stat card values, rating readouts */
+  --t-figure-size:20px; /* @kind font */
+  --t-figure-lh:1.1; /* @kind font */
+  --t-figure-weight:500; /* @kind font */
+  --t-figure-track:-0.006em; /* @kind font */
+  /* data — table numerics, dates, runtimes, inline figures in prose */
+  --t-data-size:13px; /* @kind font */
+  --t-data-lh:1.42; /* @kind font */
+  --t-data-weight:400; /* @kind font */
+  --t-data-track:0em; /* @kind font */
+  /* data-s — chart ticks, dense table columns, counts on chips */
+  --t-data-s-size:11px; /* @kind font */
+  --t-data-s-lh:1.28; /* @kind font */
+  --t-data-s-weight:450; /* @kind font */
+  --t-data-s-track:0.012em; /* @kind font */
+  /* key — keyboard hints. Mono, uppercase, boxed. */
+  --t-key-size:10px; /* @kind font */
+  --t-key-lh:1; /* @kind font */
+  --t-key-weight:500; /* @kind font */
+  --t-key-track:0.06em; /* @kind font */
+}

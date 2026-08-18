@@ -1,0 +1,32 @@
+/* ELEVATION & DEPTH
+   In a dark interface shadow is nearly invisible, so it is ranked last.
+   The hierarchy methods, in order of how much work they do:
+     1. SURFACE LIGHTNESS  — canvas -> surface -> raised -> overlay. Each step is
+        ~4-6% lighter. This alone communicates 90% of depth in dark mode.
+     2. HAIRLINE BORDER    — a 1px border-hairline defines every edge that matters.
+        A card is a rectangle of lighter ground with a lighter line, nothing more.
+     3. SPACING            — real separation beats a drawn separation.
+     4. SHADOW             — only for things that FLOAT over content the user was
+        just reading: popover, dialog, command palette, dragged item. Never on cards.
+   In light mode the order flips: shadow moves to 1, lightness to 3, because paper
+   surfaces are all near-white and only a shadow can lift one. */
+
+:root,[data-theme="dark"]{
+  --elev-0:none;
+  --elev-1:0 1px 2px rgba(0,0,0,.32);                                    /* dropdown, tooltip */
+  --elev-2:0 4px 12px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.30);          /* popover, menu */
+  --elev-3:0 16px 40px rgba(0,0,0,.54),0 2px 6px rgba(0,0,0,.36);         /* dialog, command palette */
+  --elev-drag:0 8px 24px rgba(0,0,0,.50);
+  /* in dark mode the top edge of a floating surface also gets a light hairline —
+     this reads as elevation more strongly than the shadow does */
+  --elev-ring:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+[data-theme="light"]{
+  --elev-0:none;
+  --elev-1:0 1px 2px rgba(14,20,20,.08),0 0 0 1px rgba(14,20,20,.05);
+  --elev-2:0 6px 16px rgba(14,20,20,.10),0 1px 3px rgba(14,20,20,.08);
+  --elev-3:0 20px 48px rgba(14,20,20,.16),0 3px 8px rgba(14,20,20,.10);
+  --elev-drag:0 10px 28px rgba(14,20,20,.16);
+  --elev-ring:none;
+}
