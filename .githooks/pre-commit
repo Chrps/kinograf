@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Blocks a commit that would introduce a credential. Tracked in the repo rather
+# than left in .git/hooks so it survives a clone and a container rebuild; see
+# `bun run hooks:install` for the one-time `core.hooksPath` wiring.
+set -euo pipefail
+
+if ! ./scripts/secret-scan.sh --staged; then
+  cat >&2 <<'EOF'
+
+Commit blocked: the staged changes look like they contain a credential.
+
+  - If it is a real secret: unstage it and move the value into .env (gitignored)
+    or a GitHub Actions secret. If it ever reached a commit, rotate it — TMDB
+    tokens are rotated at https://www.themoviedb.org/settings/api
+  - If it is a false positive: add the pragma `secret-scan:allow` to that line.
+  - To bypass this once: git commit --no-verify
+
+EOF
+  exit 1
+fi

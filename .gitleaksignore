@@ -1,0 +1,8 @@
+# Fingerprints gitleaks should not report, one per line, in the form
+# <commit>:<path>:<rule-id>:<line> (gitleaks prints the fingerprint with each
+# finding, so copy it from the failing CI log).
+#
+# Same rule as the `secret-scan:allow` pragma: this is for strings that only
+# look like credentials. A real credential belongs in .env or an Actions secret,
+# and if it was ever committed it needs rotating, not ignoring.
+# See docs/secret-scanning.md.
