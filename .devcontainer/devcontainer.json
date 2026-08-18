@@ -12,8 +12,29 @@
   // without exposing anything outside the repo.
   "mounts": [
     "source=movie2-claude-config,target=/home/node/.claude,type=volume",
-    "source=movie2-bash-history,target=/commandhistory,type=volume"
+    "source=movie2-bash-history,target=/commandhistory,type=volume",
+    // VS Code installs its extensions *inside* the container, under
+    // ~/.vscode-server. That path is not the repo and not a volume, so a rebuild
+    // throws them away and every extension — Claude Code included — is
+    // re-downloaded. Keeping them in a named volume makes a rebuild quick.
+    // Still not host paths, so nothing outside the repo becomes visible.
+    "source=movie2-vscode-extensions,target=/home/node/.vscode-server/extensions,type=volume"
   ],
+
+  // The Vite dev server and the preview server. Without these VS Code has
+  // nothing to forward and a host browser pointed at localhost:5173 hangs
+  // forever — the container's loopback is not the host's. Vite is configured
+  // with `host: true` so it binds 0.0.0.0 and these can reach it.
+  "forwardPorts": [5173, 4173],
+  "portsAttributes": {
+    "5173": { "label": "Vite dev", "onAutoForward": "notify" },
+    "4173": { "label": "Vite preview", "onAutoForward": "notify" }
+  },
+
+  // Point git at the tracked hooks directory so the secret-scanning pre-commit
+  // hook is active without anyone remembering to run it. This writes to
+  // .git/config in the bind-mounted repo, so it persists across rebuilds.
+  "postCreateCommand": "git config core.hooksPath .githooks",
 
   "remoteUser": "node",
   "containerUser": "node",

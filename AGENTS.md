@@ -51,18 +51,32 @@ Everything shipped to Pages is public. Therefore:
   ruled out above. Never inline a TMDB token into `src/`.
 - Anything that must run periodically or privileged belongs in a Supabase Edge
   Function or a GitHub Action, not in the client.
+- A pre-commit hook scans staged changes for credentials, and CI repeats the
+  check. Never commit past it with `--no-verify`, and never silence a finding
+  with the `secret-scan:allow` pragma unless the string genuinely is not a
+  secret — a real credential belongs in `.env` or an Actions secret. See
+  [docs/secret-scanning.md](docs/secret-scanning.md).
 
 ## Layout
 
 ```
 src/            Solid app
-  routes/       one file per page (dashboard, search, watchlist, film, profile)
+  routes/       one file per page (dashboard, recommend, explore, search,
+                watchlist, film, settings)
   components/   presentational pieces, no data fetching
-  lib/          supabase client, tmdb client, recommender, local-storage store
+                ds/ — the design system's primitives, ported to Solid
+  lib/          supabase client, catalogue reads, tmdb client, recommender,
+                local-storage store, formatting
+  styles/       design system tokens (vendored, unmodified) + component classes
   types/        shared TS types (DB row types mirror db/schema.sql)
 db/             schema.sql — the single source of truth for the database
 supabase/       edge functions (tmdb proxy)
 scripts/        db.sh — local dev database lifecycle
+                tmdb-sync.ts — catalogue backfill + periodic refresh
+                secret-scan.sh — credential scanner (hook + CI share it)
+docs/           design notes for things spanning several files
+.github/        workflows: Pages deploy, TMDB backfill + refresh, secret scan
+.githooks/      tracked git hooks; `bun run hooks:install` wires them up
 .devcontainer/  the sandbox agents run in
 ```
 
@@ -94,6 +108,12 @@ be reasoned about and tested without a browser or a network.
   writes user data, handle both the local (`localStorage`) and Supabase paths.
 - `vite.config.ts` sets `base` for the GitHub Pages subpath. Don't hardcode
   absolute `/` asset paths; they break on Pages.
+- **Style with tokens, never literals.** `src/styles/tokens/` is vendored from
+  the design system and is the contract: no raw colour, radius, duration or
+  spacing value belongs in a component. See [docs/design-system.md](docs/design-system.md).
+- **Reading a Solid resource that errored re-throws.** A failed fetch is a
+  designed view here, not a crash — read through `settled()` in
+  `src/lib/resource.ts` and check `resource.error` separately.
 
 ## Environment
 
